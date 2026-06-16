@@ -1,5 +1,5 @@
 {
-  "name": "server-backend",
+  "name": "inventory-server-backend",
   "version": "1.0.0",
   "description": "Production-ready secure REST API with Node, TypeScript, and Prisma",
   "main": "dist/server.js",
