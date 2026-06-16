@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "products" ADD COLUMN     "description" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "price" DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+ALTER COLUMN "count" SET DEFAULT 0;
