@@ -5,6 +5,7 @@ import { errorHandler } from './middlewares/errorHandler';
 import { AppError } from './utils/appError';
 import authRouter from './routes/auth.routes';
 import userRouter from './routes/user.routes';
+import productRouter from './routes/product.routes';
 
 const app: Application = express();
 
@@ -16,6 +17,7 @@ app.use(cookieParser());
 // 2. Mount API Application Feature Handlers
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
+app.use('/api/products', productRouter);
 
 // 3. Health Check Route
 app.get('/health', (req: Request, res: Response) => {

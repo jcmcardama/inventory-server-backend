@@ -9,13 +9,32 @@ generator client {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  username     String   @unique
-  email        String   @unique
-  password     String
-  refreshToken String?  // Nullable, used to store the active session token
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String    @id @default(uuid())
+  username      String    @unique
+  email         String    @unique
+  password      String
+  refreshToken  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  @@map("users") // Maps the model to a lowercase table name in PostgreSQL
+  // Relations
+  ownedProducts Product[] @relation("OwnedProducts")
+
+  @@map("users")
+}
+
+model Product {
+  id          String       @id @default(uuid())
+  name        String
+  count       Int          @default(0)
+  description String       @default("")
+  price       Float        @default(0.0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Foreign Keys & Relations
+  ownerId     String
+  owner       User         @relation("OwnedProducts", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("products")
 }
