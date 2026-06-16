@@ -9,26 +9,17 @@ const options: swaggerJSDoc.Options = {
     definition: {
         openapi: '3.0.0',
         info: {
-        title: 'Inventory & Auth Backend API',
+        title: 'Inventory Backend API',
         version: '1.0.0',
-        description: 'Production-ready user authentication and inventory tracking system API documentation.',
+        description: 'Inventory tracking system API documentation.',
         },
         servers: [
         {
-            url: 'http://localhost:3000',
-            description: 'Local Development Server',
+            url: '/',
+            description: `${process.env.NODE_ENV} Server`,
         },
         ],
-        components: {
-        securitySchemes: {
-            cookieAuth: {
-            type: 'apiKey',
-            in: 'cookie',
-            name: 'accessToken',
-            description: 'Secure HTTP-only JWT token container for authenticated workflows.',
-            },
-        },
-        },
+        components: {},
         paths: {
             ...authDocs,
             ...userDocs,
