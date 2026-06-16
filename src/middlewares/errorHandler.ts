@@ -7,6 +7,14 @@ export const errorHandler: ErrorRequestHandler = (
   res: Response,
   next: NextFunction
 ): void => {
+  if (err instanceof SyntaxError && 'status' in err && err.status === 400 && 'body' in err) {
+    res.status(400).json({
+      status: 'fail',
+      message: 'Bad Request: Invalid JSON payload.',
+    });
+    return; 
+  }
+
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 
