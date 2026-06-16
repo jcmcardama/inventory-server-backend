@@ -1,17 +1,19 @@
-# Production-Ready Auth & User CRUD Backend API
+# Inventory Management Server Backend
 
-A robust, scalable, and secure backend boilerplate for modern web applications. Built with Node.js, Express 5, TypeScript, and Prisma 7, this API handles enterprise-grade authentication using secure HTTP-only cookies, structural input validation via Zod v4, and complete User management sitting behind an automated Jest testing suite.
+The dedicated, production-ready REST API engine powering my frontend inventory management application. Built with Node.js, Express 5, TypeScript, and Prisma 7, this server handles secure user authentication via HTTP-only cookies, robust product inventory tracking data streams, and strict Zod validation layers to ensure seamless, type-safe communication with the client application.
+
+> 🔗 **Live API Sandbox:** [inventory-server-backend.onrender.com/api-docs/](https://inventory-server-backend.onrender.com/api-docs/)
 
 ## 🚀 Project Overview
 
-This backend serves as a high-performance foundation repo for user authentication and management. It features:
+This repository serves as the complete backend data and authentication layer for my frontend project. Designed for high performance, ironclad security, and a flawless developer experience, it features:
 
-- **Express 5 Ecosystem** - Fully utilizes the latest Express routing engine with native async/await error resolution, completely eliminating redundant try/catch blocks.
-- **Secure Token Authentication** - Dual-token authentication architecture (Access and Refresh JWTs) delivered strictly via tamper-proof `httpOnly` cookies to eliminate XSS vulnerability windows.
-- **Fail-Fast Input Validation** - Advanced request interception utilizing Zod v4 schemas to filter, sanitize, and validate incoming payloads before hitting controllers.
-- **Strict Authorization Guards** - Route-level middleware checkpoints providing seamless session verification and type-safe `req.user` populating.
-- **Comprehensive Jest Testing Suite** - Completely structured unit testing and endpoint integration testing pipelines powered by Jest and fully isolated via hoisting-safe database mocking.
-- **Relational Data Management** - Highly optimized, memory-efficient relational queries utilizing the Prisma 7 Object-Relational Mapper.
+- **Dedicated Frontend Support** - Tailored JSON response schemas engineered to map smoothly to frontend component states, complete with automated HTTP-only cookie management for seamless session persistence.
+- **Express 5 Engine** - Fully utilizes the modern Express routing engine with native async/await error resolution, completely eliminating redundant try/catch block clutter in the controllers.
+- **Secure Token Authentication** - Dual-token authentication architecture (Access and Refresh JWTs) delivered strictly via tamper-proof `httpOnly` cookies to protect the frontend from XSS vulnerabilities.
+- **Fail-Fast Input Validation** - Advanced request interception utilizing Zod v4 schemas to filter, sanitize, and validate incoming data payloads before they ever touch your database services.
+- **Automated API Documentation** - A self-documenting interactive playground mounted via Swagger UI (`/api-docs`), allowing for easy, real-time testing of API endpoints directly from the browser during frontend integration.
+- **Prisma 7 & Supabase Infrastructure** - Architected using the native `@prisma/adapter-pg` driver adapter. Separates runtime connection streams from database migrations to ensure zero network timeouts and flawless scaling on Render.
 
 ---
 
@@ -19,39 +21,50 @@ This backend serves as a high-performance foundation repo for user authenticatio
 
 - Node.js + Express 5
 - TypeScript for end-to-end type safety
-- Prisma 7 ORM for database modeling and migrations
-- PostgreSQL as the primary relational database
+- Prisma 7 ORM for decoupled database modeling and migrations
+- PostgreSQL as the primary relational database (Fully optimized for Supabase)
+- `@prisma/adapter-pg` & `pg` native JavaScript driver adapters
 - Zod v4 for runtime structural parsing and error mapping
+- Swagger UI (`swagger-ui-express` & `swagger-jsdoc`) for sandbox interactive docs
 - Jest, Supertest, & `jest-mock-extended` for state-isolated testing workflows
 - Bcrypt & Jsonwebtoken for industrial password cryptography and signing
 
-Note: exact package versions are in `package.json`.
+---
 
 ## 📁 Project Structure
 
-Top-level `src/` layout:
+Top-level project layout:
 
 ```text
+├── prisma/                 # Prisma 7 Data Architecture
+│   ├── schema.prisma       # Database models (User <-> Product 1-to-Many relations)
+│   └── migrations/         # Tracked incremental SQL migrations
+├── prisma.config.ts        # Prisma 7 CLI configuration (Routes migrations safely)
 src/
-├── app.ts                  # Express application configuration & global middleware
+├── app.ts                  # Express configuration, trust proxy settings & middlewares
 ├── server.ts               # HTTP live network listener entry point
-├── config/                 # Relational database client instances
-│   └── db.ts
+├── config/                 # Decoupled database engine & API documentation settings
+│   ├── db.ts               # Native Pg.Pool connection engine wrapping Prisma Client
+│   └── swagger.ts          # Centralized interactive Swagger definition accumulator
 ├── controllers/            # HTTP request mapping & cookie attachment controllers
 │   ├── auth.controller.ts
+│   ├── product.controller.ts
 │   └── user.controller.ts
 ├── middlewares/            # Security filters, validators, and centralized error catchers
 │   ├── auth.middleware.ts
-│   ├── errorHandler.ts
+│   ├── errorHandler.ts     # Safe production error masker & syntax interceptor
 │   └── validate.ts
 ├── models/                 # Input validation parsing schemas (Zod v4)
 │   ├── auth.schema.ts
+│   ├── product.schema.ts
 │   └── user.schema.ts
-├── routes/                 # RESTful pipeline path routers
+├── routes/                 # RESTful pipeline path routers & Swagger object declarations
 │   ├── auth.routes.ts
+│   ├── product.routes.ts
 │   └── user.routes.ts
 ├── services/               # Framework-agnostic pure database business logic
 │   ├── auth.service.ts
+│   ├── product.service.ts
 │   └── user.service.ts
 ├── tests/                  # 🧪 Automated Unit & Integration Testing Environment
 │   ├── unit/               # Isolated logical unit tests (controllers, utils)
@@ -59,9 +72,8 @@ src/
 └── utils/                  # Global cryptographic and operational error utilities
     ├── appError.ts
     └── authUtils.ts
-```
 
-Edit database schemas and models in the root `prisma/schema.prisma` file.
+```
 
 ---
 
@@ -70,76 +82,101 @@ Edit database schemas and models in the root `prisma/schema.prisma` file.
 ### Prerequisites
 
 * Node.js (v18 or higher)
-* PostgreSQL installed and running locally (or a cloud DB like Supabase/Neon)
+* PostgreSQL installed and running locally, or a cloud instance (Supabase/Neon)
 * npm or yarn
 
-### Installation & Running
+### Local Installation & Running
 
 1. **Clone the repository**
-
 ```bash
-   git clone https://github.com/jcmcardama/server-backend.git
-   cd server-backend
+git clone https://github.com/jcmcardama/inventory-server-backend.git
+cd inventory-server-backend
 ```
+
 
 2. **Install dependencies**
-
 ```bash
-   npm install
+npm install
 ```
+
 
 3. **Configure Environment Variables**
 Create a `.env` file in the root directory and add your local configurations:
-
 ```env
-   PORT=3000
-   NODE_ENV=development
-   DATABASE_URL="postgresql://USERNAME:PASSWORD@localhost:5432/auth_db?schema=public"
-   ACCESS_TOKEN_SECRET="your_ultra_secure_access_cryptographic_key_string"
-   REFRESH_TOKEN_SECRET="your_ultra_secure_refresh_cryptographic_key_string"
+PORT=3000
+NODE_ENV=development
+
+# Local database strings (Using the same URL for both when no pooler exists)
+DATABASE_URL="postgresql://postgres:password@localhost:5432/inventory_db?schema=public"
+DIRECT_URL="postgresql://postgres:password@localhost:5432/inventory_db?schema=public"
+
+ACCESS_TOKEN_SECRET="your_ultra_secure_access_cryptographic_key_string"
+REFRESH_TOKEN_SECRET="your_ultra_secure_refresh_cryptographic_key_string"
 ```
+
 
 4. **Initialize the Database**
-Run Prisma migrations to generate the tables and the TypeScript client:
-
+Run the Prisma 7 CLI commands to execute migrations locally and generate the custom type-safe client:
 ```bash
-   npx prisma generate
-   npx prisma migrate dev --name init
+npx prisma generate
+npx prisma migrate dev --name init
 ```
+
 
 5. **Start the development server**
-
 ```bash
-   npm run dev
+npm run dev
 ```
 
-The API will be available at `http://localhost:3000`
+
+
+The API will be locally available at `http://localhost:3000`
+
+The interactive API Documentation sandbox can be visited at `http://localhost:3000/api-docs`
+
+---
+
+## ☁️ Cloud Deployment (Render + Supabase PostgreSQL)
+
+This backend is fully optimized to handle the advanced networking constraints of cloud environments (like Render's IPv4 outbound stack interacting with Supabase's connection poolers).
+
+### 1. Supabase Environment Setup
+
+When configuring variables on your **Render Service Dashboard**, map your network strings using Supabase's IPv4-compatible connection pooler host matching these specific target ports:
+
+* **`DATABASE_URL` (Port `6543`)** -> Routed to the Transaction Pooler endpoint for your frontend's rapid runtime requests.
+* **`DIRECT_URL` (Port `5432`)** -> Routed to the Session Pooler endpoint, allowing the Prisma CLI to lock sessions and safely execute structural database migrations during builds without throwing network timeouts.
+
+### 2. Render Settings
+
+* **Build Command:** `npm install --include=dev && npx prisma generate && npm run build`
+* **Start Command:** `npx prisma migrate deploy && npm run start`
 
 ---
 
 ## 📝 Available Scripts
 
-* `npm run dev` - Start development server with hot-reloading (via nodemon and ts-node)
-* `npm run test` - Execute the entire Jest testing suite (Unit & Integration) using in-memory proxies
-* `npm run build` - Compile the TypeScript source code into a production-ready JavaScript bundle inside `/dist`
-* `npm start` - Run the compiled production build
-* `npx prisma studio` - Open a local visual database browser to inspect and modify database records
+* `npm run dev` - Start development server with hot-reloading via `ts-node-dev`.
+* `npm run test` - Execute the entire Jest testing suite (Unit & Integration) using mock interfaces.
+* `npm run build` - Compile the TypeScript source code into a production JavaScript bundle inside `/dist`.
+* `npm start` - Run the compiled production JavaScript build pipeline.
+* `npx prisma studio` - Open a local visual database dashboard to inspect data records easily.
 
 ---
 
 ## ✨ Key Features
 
-✅ **Modern Express 5 Engine** - Built with native async pipeline resolution to build cleaner, synchronous-looking controller scopes
+✅ **Modern Express 5 Engine** - Built with native async pipeline resolution to construct clean, synchronous-looking controller scopes.
 
-✅ **Strict XSS & CSRF Mitigation** - Stores JWT sessions purely inside HTTP-Only, SameSite=Strict secure cookie containers
+✅ **Strict XSS & CSRF Mitigation** - Stores JWT sessions purely inside HTTP-Only, SameSite=Strict secure cookie containers.
 
-✅ **Zod v4 Schema Defense** - Intercepts invalid, empty, or malicious properties at the gate with structured validation responses
+✅ **Zod v4 Schema Defense** - Intercepts invalid, empty, or structurally compromised parameters at the request gateway before routing to database services.
 
-✅ **100% In-Memory Test Layering** - Complete structural validation and pipeline verification testing free of database side-effects
+✅ **Proactive JSON Syntax Protection** - Intercepts broken client JSON formatting payloads safely, responding with a clean `400 Fail` response rather than leaking a standard internal server crash.
 
-✅ **Clean Data Separation** - Domain-driven separation of concerns (Routes -> Controllers -> Services -> DB)
+✅ **Interactive Sandbox API Testing** - Real-time client evaluation using the dynamic `/api-docs` documentation route.
 
-✅ **Prisma 7 Singleton Patterns** - Implements optimized resource pooling across connection requests to completely prevent socket leaks
+✅ **Prisma 7 Driver Optimization** - Fully implements modern lightweight driver wrappers utilizing `pg.Pool` instances, optimizing infrastructure resource limits and eliminating socket leaks.
 
 ---
 
