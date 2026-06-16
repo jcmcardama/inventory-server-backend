@@ -29,6 +29,7 @@ productDocs['/api/products'].post = {
           properties: {
             name: { type: 'string', example: 'Mechanical Keyboard' },
             count: { type: 'integer', default: 0, example: 25 },
+            description: { type: 'string', example: 'A high-quality mechanical keyboard with customizable RGB lighting.' },
             price: { type: 'number', default: 0.0, example: 89.99 }
           }
         }
